@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#0A0E14" />
+  <meta name="background-color" content="#0A0E14" />
+  <meta name="application-name" content="BitBora" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BitBora" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="msapplication-TileColor" content="#0A0E14" />
+  <meta name="msapplication-TileImage" content="/icons/icon-144x144.png" />
+
+  <!-- SEO -->
+  <meta name="description" content="BitBora — Onde quem cria, estuda e vive tecnologia se conecta." />
+  <meta name="keywords" content="developer, social network, coding, programming, tech community" />
+  <meta property="og:title" content="BitBora" />
+  <meta property="og:description" content="Onde quem cria, estuda e vive tecnologia se conecta." />
+  <meta property="og:image" content="/icons/icon-512x512.png" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="/manifest.json" />
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
+  <link rel="icon" type="image/x-icon" href="/icons/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+
+  <!-- Splash screens iOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+
+  <title>BitBora</title>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body, #root { height: 100%; width: 100%; }
+    body { background: #0A0E14; overflow: hidden; }
+    /* Loading screen */
+    .loading-screen {
+      position: fixed; inset: 0; background: #0A0E14;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace; color: #2EE6C5; z-index: 9999;
+    }
+    .loading-screen .logo { font-size: 36px; font-weight: 800; margin-bottom: 16px; }
+    .loading-screen .spinner {
+      width: 32px; height: 32px; border: 3px solid #161B22;
+      border-top-color: #2EE6C5; border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <div class="loading-screen">
+      <div class="logo">BitBora</div>
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+  <!-- React + ReactDOM via CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- Your compiled BitBora app would go here -->
+  <!-- <script src="/app.js"></script> -->
+
+  <script>
+    // ── Register Service Worker ──
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then((reg) => console.log('SW registered:', reg.scope))
+          .catch((err) => console.error('SW registration failed:', err));
+      });
+    }
+
+    // ── PWA Install Prompt ──
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      // Dispatch custom event so React can show install button
+      window.dispatchEvent(new CustomEvent('pwa-installable'));
+    });
+
+    window.installPWA = async () => {
+      if (!deferredPrompt) return false;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      return outcome === 'accepted';
+    };
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      console.log('BitBora installed!');
+    });
+  </script>
+</body>
+</html>
